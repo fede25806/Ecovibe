@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Accedi all'area personale di EcoVibe, ecommerce dedicato a scelte quotidiane più sostenibili.">
+  <meta name="keywords" content="login EcoVibe, profilo utente, ecommerce sostenibile">
+  <meta name="author" content="Federico Rossi">
+  <title>Accedi | EcoVibe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+      <nav class="main-nav" aria-label="Navigazione principale">
+        <a href="index.html">Home</a>
+        <a href="prodotti.html">Prodotti</a>
+        <a href="carrello.html">Carrello</a>
+        <a href="profilo.html">Profilo</a>
+        <a href="login.html" class="active nav-auth" aria-current="page">Accedi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section id="login-card" class="form-card">
+      <p class="eyebrow">Area personale</p>
+      <h1>Accedi a <em>EcoVibe.</em></h1>
+      <p>Entra nell'area personale e continua il tuo percorso verso scelte più sostenibili.</p>
+      <form id="login-form" novalidate>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <small id="email-error" class="field-error" aria-live="polite"></small>
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="4" required>
+          <button id="toggle-password" class="button secondary" type="button" aria-pressed="false">Mostra</button>
+        </div>
+        <small id="password-error" class="field-error" aria-live="polite"></small>
+        <button class="button" type="submit">Accedi</button>
+        <p id="login-message" role="alert"></p>
+      </form>
+      <p class="form-hint">Demo: demo@ecovibe.it / ecovibe</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+      <small>© 2026 EcoVibe</small>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    const loginCard = document.querySelector('#login-card');
+    const loginForm = document.querySelector('#login-form');
+    const emailInput = document.querySelector('#email');
+    const passwordInput = document.querySelector('#password');
+    const emailError = document.querySelector('#email-error');
+    const passwordError = document.querySelector('#password-error');
+    const loginMessage = document.querySelector('#login-message');
+    const togglePassword = document.querySelector('#toggle-password');
+    const currentUser = getUser();
+
+    if (currentUser) {
+      loginCard.innerHTML = `
+        <p class="eyebrow">Area personale</p>
+        <h1>Sei già <em>connesso.</em></h1>
+        <p></p>
+        <div class="profile-actions">
+          <a class="button" href="profilo.html">Vai al profilo</a>
+          <button id="switch-account" class="button secondary" type="button">Cambia account</button>
+        </div>
+      `;
+      loginCard.querySelector('p:not(.eyebrow)').textContent = `Hai effettuato l'accesso come ${currentUser.email}.`;
+      document.querySelector('#switch-account').addEventListener('click', () => {
+        logout();
+        location.reload();
+      });
+    }
+
+    function validateEmail() {
+      const isValid = emailInput.validity.valid;
+      emailError.textContent = isValid ? '' : 'Inserisci un indirizzo email valido.';
+      emailInput.setAttribute('aria-invalid', String(!isValid));
+      return isValid;
+    }
+
+    function validatePassword() {
+      const isValid = passwordInput.validity.valid;
+      passwordError.textContent = isValid ? '' : 'La password deve contenere almeno 4 caratteri.';
+      passwordInput.setAttribute('aria-invalid', String(!isValid));
+      return isValid;
+    }
+
+    emailInput.addEventListener('blur', validateEmail);
+    passwordInput.addEventListener('blur', validatePassword);
+
+    togglePassword.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePassword.textContent = isHidden ? 'Nascondi' : 'Mostra';
+      togglePassword.setAttribute('aria-pressed', String(isHidden));
+    });
+
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const emailValid = validateEmail();
+      const passwordValid = validatePassword();
+
+      console.log('Tentativo di login:', { email, passwordLength: password.length });
+
+      if (!emailValid || !passwordValid) {
+        showMessage(loginMessage, 'Controlla i campi evidenziati.', 'error');
+        return;
+      }
+
+      if (email === 'demo@ecovibe.it' && password === 'ecovibe') {
+        const user = { name: 'Federico Rossi', email, loginAt: new Date().toISOString() };
+        setUser(user);
+        console.log('Login riuscito:', user);
+        showMessage(loginMessage, 'Accesso riuscito. Reindirizzamento...');
+        setTimeout(() => location.href = 'profilo.html', 800);
+      } else {
+        showMessage(loginMessage, 'Credenziali non valide. Usa quelle demo indicate sotto.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

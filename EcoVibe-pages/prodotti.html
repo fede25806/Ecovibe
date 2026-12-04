@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Scopri il catalogo EcoVibe: prodotti green per casa, benessere, viaggio, ufficio e tecnologia sostenibile.">
+  <meta name="keywords" content="prodotti green, ecommerce sostenibile, catalogo EcoVibe, acquisti consapevoli">
+  <meta name="author" content="Federico Rossi">
+  <title>Prodotti sostenibili | EcoVibe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+      <nav class="main-nav" aria-label="Navigazione principale">
+        <a href="index.html">Home</a>
+        <a href="prodotti.html" class="active" aria-current="page">Prodotti</a>
+        <a href="carrello.html">Carrello</a>
+        <a href="profilo.html">Profilo</a>
+        <a href="login.html" class="nav-auth">Accedi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="page-intro">
+      <p class="eyebrow">Catalogo EcoVibe</p>
+      <h1>Scegli prodotti <em>più consapevoli.</em></h1>
+      <p>Trova articoli sostenibili per la casa, il benessere, il viaggio e l'ufficio.</p>
+    </section>
+
+    <section class="catalog-toolbar" aria-label="Filtri del catalogo">
+      <label class="search-box" for="search-input">
+        Cerca:
+        <input type="search" id="search-input" placeholder="Cerca prodotto...">
+      </label>
+      <label for="category-filter">
+        Categoria:
+        <select id="category-filter">
+          <option value="all">Tutte</option>
+          <option value="casa">Casa</option>
+          <option value="benessere">Benessere</option>
+          <option value="viaggio">Viaggio</option>
+          <option value="ufficio">Ufficio</option>
+          <option value="tecnologia">Tecnologia sostenibile</option>
+        </select>
+      </label>
+      <label for="sort-filter">
+        Ordina:
+        <select id="sort-filter">
+          <option value="default">In evidenza</option>
+          <option value="low">Prezzo crescente</option>
+          <option value="high">Prezzo decrescente</option>
+        </select>
+      </label>
+      <button id="reset-filters" class="button secondary" type="button">Azzera filtri</button>
+    </section>
+
+    <p id="products-count" class="result-count" aria-live="polite"></p>
+
+    <section id="products-grid" class="product-grid" aria-label="Elenco prodotti"></section>
+
+    <p id="empty-products" class="empty-state hidden">Nessun prodotto trovato.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+      <p>Piccole scelte per un futuro più leggero.</p>
+      <small>© 2026 EcoVibe</small>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    const searchInput = document.querySelector('#search-input');
+    const categoryFilter = document.querySelector('#category-filter');
+    const sortFilter = document.querySelector('#sort-filter');
+    const resetButton = document.querySelector('#reset-filters');
+    const productsGrid = document.querySelector('#products-grid');
+    const productsCount = document.querySelector('#products-count');
+    const emptyProducts = document.querySelector('#empty-products');
+
+    function createProductCard(product, index) {
+      const card = document.createElement('article');
+      card.className = 'product-card';
+      card.style.animationDelay = `${index * 60}ms`;
+
+      const slides = product.gallery
+        .map((image, imageIndex) => `<div class="product-visual-slide"><img src="${image}" alt="${product.name} - foto ${imageIndex + 1}" loading="lazy"></div>`)
+        .join('');
+
+      card.innerHTML = `
+        <a href="prodotto.html?id=${product.id}">
+          <div class="product-visual ${product.visual}">
+            <div class="product-visual-track" style="--slides: ${product.gallery.length}">${slides}</div>
+          </div>
+          <div class="product-info">
+            <h2>${product.name}</h2>
+            <p>${product.summary}</p>
+            <strong>${formatPrice(product.price)}</strong>
+          </div>
+        </a>
+        <button class="quick-add" type="button" data-id="${product.id}" aria-label="Aggiungi ${product.name} al carrello">+</button>
+      `;
+      return card;
+    }
+
+    function getVisibleProducts() {
+      const searchValue = searchInput.value.toLowerCase().trim();
+      const selectedCategory = categoryFilter.value;
+      const selectedSort = sortFilter.value;
+
+      const visibleProducts = PRODUCTS.filter(product => {
+        const searchMatch = product.name.toLowerCase().includes(searchValue) || product.summary.toLowerCase().includes(searchValue);
+        const categoryMatch = selectedCategory === 'all' || product.category === selectedCategory;
+        return searchMatch && categoryMatch;
+      });
+
+      if (selectedSort === 'low') visibleProducts.sort((a, b) => a.price - b.price);
+      if (selectedSort === 'high') visibleProducts.sort((a, b) => b.price - a.price);
+
+      return visibleProducts;
+    }
+
+    function renderProducts() {
+      const visibleProducts = getVisibleProducts();
+      productsGrid.innerHTML = '';
+      visibleProducts.forEach((product, index) => productsGrid.appendChild(createProductCard(product, index)));
+
+      const label = visibleProducts.length === 1 ? 'prodotto disponibile' : 'prodotti disponibili';
+      productsCount.textContent = `${visibleProducts.length} ${label}`;
+      emptyProducts.classList.toggle('hidden', visibleProducts.length > 0);
+    }
+
+    productsGrid.addEventListener('click', event => {
+      const button = event.target.closest('.quick-add');
+      if (!button) return;
+      const product = findProduct(button.dataset.id);
+      addToCart(product, 1);
+      button.classList.add('added');
+      button.textContent = '✓';
+      showToast(`${product.name} aggiunto al carrello.`);
+      setTimeout(() => {
+        button.classList.remove('added');
+        button.textContent = '+';
+      }, 1200);
+    });
+
+    searchInput.addEventListener('input', renderProducts);
+    categoryFilter.addEventListener('change', renderProducts);
+    sortFilter.addEventListener('change', renderProducts);
+    resetButton.addEventListener('click', () => {
+      searchInput.value = '';
+      categoryFilter.value = 'all';
+      sortFilter.value = 'default';
+      renderProducts();
+    });
+
+    renderProducts();
+  </script>
+</body>
+</html>

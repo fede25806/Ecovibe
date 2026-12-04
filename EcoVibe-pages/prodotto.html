@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Scopri i dettagli dei prodotti EcoVibe e scegli soluzioni più durevoli e sostenibili per la vita quotidiana.">
+  <meta name="keywords" content="dettaglio prodotto, prodotti sostenibili, EcoVibe, acquisti green">
+  <meta name="author" content="Federico Rossi">
+  <title>Dettaglio prodotto | EcoVibe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner">
+    <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+    <nav class="main-nav" aria-label="Navigazione principale"><a href="index.html">Home</a><a href="prodotti.html">Prodotti</a><a href="carrello.html">Carrello</a><a href="profilo.html">Profilo</a><a href="login.html" class="nav-auth">Accedi</a></nav>
+  </div></header>
+  <main class="container page-main">
+    <p class="eyebrow"><a href="prodotti.html">← Torna ai prodotti</a></p>
+    <section id="product-detail" class="product-detail" aria-live="polite"></section>
+    <section class="reviews-section faq-section">
+      <p class="eyebrow">Domande frequenti</p>
+      <h2 id="faq-title">Tutto quello che vuoi sapere</h2>
+      <p id="faq-intro" class="faq-intro"></p>
+      <div id="faq-list" class="faq-list"></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a><p>Piccole scelte per un futuro più leggero.</p><small>© 2026 EcoVibe</small></div></footer>
+  <script src="js/app.js"></script>
+  <script>
+    const productFaqs = {
+      ecobottle: [
+        ['Come funziona il tappo solare?', 'Il pannello integrato nel tappo raccoglie la luce e alimenta il sistema elettronico della borraccia.'],
+        ['Che cosa mostra il display?', 'Il piccolo display centrale visualizza sia i millilitri ancora disponibili, ad esempio 750 ml, sia la percentuale residua, ad esempio 100%.'],
+        ['Mantiene davvero le bevande fredde o calde?', 'Sì. La struttura termica è pensata per mantenere la temperatura della bevanda per diverse ore, rendendola utile durante studio, lavoro e sport.'],
+        ['La borraccia è sicura per gli alimenti?', 'Sì. EcoBottle è senza BPA, riutilizzabile e progettata per il contatto quotidiano con acqua, tè e altre bevande.'],
+        ['Come posso pulirla?', 'È consigliabile lavarla dopo ogni utilizzo con acqua tiepida e detergente delicato. L’apertura ampia facilita la pulizia interna.'],
+        ['Perché è una scelta sostenibile?', 'Sostituisce molte bottiglie usa e getta e la sua struttura resistente è pensata per essere utilizzata a lungo.']
+      ],
+      greentote: [
+        ['Come funziona il pannello solare?', 'Il pannello esterno cattura la luce e trasferisce l’energia al dispositivo attraverso il cavo USB collegato.'],
+        ['Quali dispositivi posso ricaricare?', 'Puoi collegare piccoli dispositivi compatibili USB, come smartphone, auricolari e power bank, usando il cavo adatto.'],
+        ['Il pannello si può separare dalla borsa?', 'Sì. Il design prevede un pannello solare separato e trasportabile, collegato alla tote bag tramite il cavo.'],
+        ['Quanto è resistente la Green Tote?', 'Il tessuto e i manici sono pensati per trasportare gli oggetti di ogni giorno senza occupare spazio quando la borsa è vuota.']
+      ],
+      rechargepower: [
+        ['Come si ricarica con la luce?', 'Il pannello solare sul retro converte la luce in energia e ricarica lentamente la batteria interna. È una funzione di supporto, ideale quando sei all’aperto.'],
+        ['È compatibile con i dispositivi MagSafe?', 'Sì. Evergreen Mag si aggancia magneticamente ai dispositivi dotati di MagSafe. Per altri smartphone è necessario un anello magnetico compatibile.'],
+        ['Di quali materiali è composto?', 'Utilizza alluminio e componenti della batteria riciclati, contribuendo a ridurre l’uso di nuove risorse.'],
+        ['Quanta energia può fornire?', 'La capacità è di 5.000 mAh, ideale per dare autonomia extra allo smartphone durante una giornata fuori casa.'],
+        ['La ricarica è senza cavi?', 'Sì, il power bank si collega magneticamente e ricarica in modalità wireless i dispositivi compatibili.']
+      ],
+      plantpencil: [
+        ['Che cosa indica il mini display?', 'Il display mostra l’orario, così la Plant Pencil diventa un piccolo oggetto utile sulla scrivania mentre studi o lavori.'],
+        ['Come si ricarica il display?', 'Il pannello solare integrato raccoglie la luce ambientale e mantiene carica la batteria del mini display.'],
+        ['Come funziona la Plant Pencil?', 'Quando la matita è troppo corta per essere usata, pianta la parte finale nel terreno, annaffiala e prenditi cura dei semi incorporati.'],
+        ['Che cosa può nascere dai semi?', 'I semi possono variare in base alla confezione; l’idea è trasformare un oggetto finito in una nuova pianta.'],
+        ['È adatta per la scuola o l’ufficio?', 'Sì. È una matita funzionale per scrivere, con un finale originale che rende più consapevole la routine di studio o lavoro.'],
+        ['Come devo piantarla?', 'Inserisci la parte con i semi in un vaso con terriccio, mantieni il terreno umido e posiziona il vaso in un luogo luminoso.']
+      ],
+      solarglow: [
+        ['Come si ricarica Solar Glow?', 'Il pannello solare raccoglie la luce durante il giorno e ricarica la batteria interna della lampada.'],
+        ['Quanto dura la luce?', 'La durata dipende dalla quantità di luce ricevuta durante il giorno e dall’intensità impostata per la sera.'],
+        ['Dove posso usarla?', 'È ideale per balconi, terrazze, giardini e angoli della casa dove vuoi creare una luce calda e decorativa.'],
+        ['Consuma energia dalla rete elettrica?', 'No. Il funzionamento principale sfrutta l’energia solare raccolta dal pannello integrato.'],
+        ['È resistente all’esterno?', 'Può essere usata in ambienti esterni protetti; per conservarla più a lungo, evita condizioni meteo estreme e ristagni d’acqua.']
+      ],
+      recycledpack: [
+        ['Come funziona il pannello solare?', 'Il pannello frontale raccoglie la luce durante il giorno e alimenta la batteria interna dello zaino.'],
+        ['Come posso ricaricare un dispositivo?', 'Collega smartphone, auricolari o altri piccoli dispositivi alla porta USB collegata alla batteria dello zaino.'],
+        ['Quanto spazio ha lo zaino?', 'Recycled Pack è pensato per contenere gli oggetti essenziali di studio, lavoro e viaggio, inclusi quaderni, accessori e un laptop compatibile.'],
+        ['Da quali materiali è realizzato?', 'È prodotto con tessuti riciclati, così materiali già esistenti possono avere una nuova vita.'],
+        ['È comodo da portare?', 'Gli spallacci imbottiti e la struttura organizzata aiutano a distribuire meglio il peso durante gli spostamenti.'],
+        ['È adatto per viaggiare?', 'Sì. Il formato versatile lo rende utile per università, lavoro, gite e brevi viaggi.']
+      ]
+    };
+    const requestedId = new URLSearchParams(location.search).get('id');
+    const product = findProduct(requestedId) || PRODUCTS[0];
+    const faqItems = productFaqs[product.id];
+    document.title = `${product.name} | EcoVibe`;
+
+    const gallery = product.gallery
+      .map((image, index) => `<div class="product-detail-slide"><img src="${image}" alt="${product.name} - foto ${index + 1}"></div>`)
+      .join('');
+    const galleryHint = product.gallery.length > 1
+      ? `<p class="gallery-hint">Scorri orizzontalmente per vedere le ${product.gallery.length} foto</p>`
+      : '';
+
+    document.querySelector('#product-detail').innerHTML = `
+      <div class="product-detail-media">
+        <div class="product-detail-image"><div class="product-detail-gallery">${gallery}</div></div>
+        ${galleryHint}
+      </div>
+      <div class="product-detail-info">
+        <p class="eyebrow">${product.categoryLabel}</p>
+        <h1>${product.name}</h1>
+        <p>${product.description}</p>
+        <strong class="detail-price">${formatPrice(product.price)}</strong>
+        <form id="add-form" novalidate>
+          <label for="quantity">Quantità (da 1 a 10)</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="10" step="1" value="1" required>
+          <button class="button" type="submit">Aggiungi al carrello</button>
+          <p id="add-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    `;
+
+    if (requestedId && !findProduct(requestedId)) {
+      showToast('Prodotto non trovato: ti mostriamo il primo del catalogo.', 'error');
+    }
+
+    document.querySelector('#add-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const quantityInput = document.querySelector('#quantity');
+      const message = document.querySelector('#add-message');
+      const quantity = Number(quantityInput.value);
+
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+        quantityInput.setAttribute('aria-invalid', 'true');
+        showMessage(message, 'Inserisci una quantità intera tra 1 e 10.', 'error');
+        return;
+      }
+
+      quantityInput.removeAttribute('aria-invalid');
+      addToCart(product, quantity);
+      showMessage(message, `${quantity} × ${product.name} aggiunto al carrello.`);
+      showToast('Carrello aggiornato.');
+    });
+
+    document.querySelector('#faq-intro').textContent = `Hai dubbi su ${product.name}? Apri una domanda per leggere la risposta.`;
+    document.querySelector('#faq-list').innerHTML = faqItems
+      .map(([question, answer], index) => `
+        <article class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-${index}">${question}<span aria-hidden="true">+</span></button>
+          <div class="faq-answer" id="faq-answer-${index}" hidden><p>${answer}</p></div>
+        </article>
+      `)
+      .join('');
+
+    document.querySelector('#faq-list').addEventListener('click', event => {
+      const question = event.target.closest('.faq-question');
+      if (!question) return;
+      const answer = question.nextElementSibling;
+      const isOpen = question.getAttribute('aria-expanded') === 'true';
+      question.setAttribute('aria-expanded', String(!isOpen));
+      answer.hidden = isOpen;
+      question.classList.toggle('open', !isOpen);
+    });
+  </script>
+</body>
+</html>

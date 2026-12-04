@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestisci il tuo profilo EcoVibe e ricevi consigli per uno stile di vita più sostenibile.">
+  <meta name="keywords" content="profilo EcoVibe, consigli sostenibili, Federico Rossi">
+  <meta name="author" content="Federico Rossi">
+  <title>Profilo | EcoVibe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+      <nav class="main-nav" aria-label="Navigazione principale">
+        <a href="index.html">Home</a>
+        <a href="prodotti.html">Prodotti</a>
+        <a href="carrello.html">Carrello</a>
+        <a href="profilo.html" class="active" aria-current="page">Profilo</a>
+        <a href="login.html" class="nav-auth">Accedi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section id="profile-view" class="profile-card"></section>
+
+    <section id="orders-view" class="profile-card hidden" aria-labelledby="orders-title">
+      <p class="eyebrow">Storico</p>
+      <h2 id="orders-title">I miei ordini</h2>
+      <ul id="orders-list" class="orders-list"></ul>
+    </section>
+
+    <section class="newsletter-section">
+      <p class="eyebrow">Resta aggiornato</p>
+      <h2>Ricevi consigli sostenibili</h2>
+      <form id="newsletter-form" novalidate>
+        <label for="newsletter-email">La tua email</label>
+        <input id="newsletter-email" name="email" type="email" required placeholder="nome@email.it">
+        <button class="button" type="submit">Iscrivimi</button>
+        <label class="checkbox-label" for="newsletter-privacy">
+          <input id="newsletter-privacy" name="privacy" type="checkbox" required>
+          Accetto di ricevere email da EcoVibe
+        </label>
+        <p id="newsletter-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">E</span><span>Eco<span>Vibe</span></span></a>
+      <small>© 2026 EcoVibe</small>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    const user = getUser();
+    const profileView = document.querySelector('#profile-view');
+    const ordersView = document.querySelector('#orders-view');
+    const ordersList = document.querySelector('#orders-list');
+    const newsletterForm = document.querySelector('#newsletter-form');
+    const newsletterEmail = document.querySelector('#newsletter-email');
+    const newsletterPrivacy = document.querySelector('#newsletter-privacy');
+    const newsletterMessage = document.querySelector('#newsletter-message');
+
+    function renderLoggedProfile() {
+      const orders = getOrders().filter(order => order.customer === user.email);
+
+      profileView.innerHTML = `
+        <p class="eyebrow">Area personale</p>
+        <h1>Ciao, <em></em>.</h1>
+        <ul class="profile-stats">
+          <li><strong id="stat-cart"></strong><span>Articoli nel carrello</span></li>
+          <li><strong id="stat-orders"></strong><span>Ordini completati</span></li>
+        </ul>
+        <p id="profile-email"></p>
+        <div class="profile-actions">
+          <a class="button" href="prodotti.html">Scopri i prodotti</a>
+          <button class="button secondary" id="logout" type="button">Esci</button>
+        </div>
+      `;
+      profileView.querySelector('h1 em').textContent = user.name;
+      document.querySelector('#profile-email').textContent = `Email: ${user.email}`;
+      document.querySelector('#stat-cart').textContent = getCartCount();
+      document.querySelector('#stat-orders').textContent = orders.length;
+      newsletterEmail.value = user.email;
+
+      document.querySelector('#logout').addEventListener('click', () => {
+        logout();
+        showToast('Logout effettuato.');
+        setTimeout(() => location.reload(), 700);
+      });
+
+      ordersView.classList.remove('hidden');
+      ordersList.innerHTML = '';
+
+      if (!orders.length) {
+        ordersList.innerHTML = '<li class="orders-empty">Non hai ancora completato ordini.</li>';
+        return;
+      }
+
+      orders.forEach(order => {
+        const item = document.createElement('li');
+        const products = order.items.map(product => `${product.quantity} × ${product.name}`).join(', ');
+        item.innerHTML = '<strong></strong><span></span><em></em>';
+        item.querySelector('strong').textContent = `${order.id} · ${order.date}`;
+        item.querySelector('span').textContent = products;
+        item.querySelector('em').textContent = formatPrice(order.total);
+        ordersList.appendChild(item);
+      });
+    }
+
+    function renderGuestProfile() {
+      profileView.innerHTML = `
+        <p class="eyebrow">Area personale</p>
+        <h1>Accedi al tuo <em>profilo.</em></h1>
+        <p>Accedi per vedere i tuoi dati e controllare i tuoi ordini.</p>
+        <a class="button" href="login.html">Vai al login</a>
+      `;
+    }
+
+    if (user) {
+      renderLoggedProfile();
+    } else {
+      renderGuestProfile();
+    }
+
+    newsletterForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = {
+        email: newsletterEmail.value.trim(),
+        privacy: newsletterPrivacy.checked
+      };
+
+      if (!newsletterEmail.validity.valid) {
+        newsletterEmail.setAttribute('aria-invalid', 'true');
+        showMessage(newsletterMessage, 'Inserisci una email valida.', 'error');
+        return;
+      }
+      newsletterEmail.removeAttribute('aria-invalid');
+
+      if (!data.privacy) {
+        showMessage(newsletterMessage, 'Devi accettare di ricevere le email per iscriverti.', 'error');
+        return;
+      }
+
+      console.log('Iscrizione newsletter inviata:', data);
+      showMessage(newsletterMessage, `Iscrizione completata! Riceverai i consigli su ${data.email}.`);
+      newsletterForm.reset();
+      if (user) newsletterEmail.value = user.email;
+    });
+  </script>
+</body>
+</html>
